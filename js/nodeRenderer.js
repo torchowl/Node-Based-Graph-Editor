@@ -58,6 +58,7 @@ class NodeRenderer {
             content.classList.add('editing');
             content.appendChild(textarea);
             
+            // Add event listeners to prevent propagation
             textarea.addEventListener('blur', () => {
                 this.graphState.updateNode(node.id, { content: textarea.value });
                 this.activeEditor = null;
@@ -65,9 +66,21 @@ class NodeRenderer {
             });
             
             textarea.addEventListener('keydown', (e) => {
+                // Stop propagation to prevent the global keydown handler from interfering
+                e.stopPropagation();
+                
                 if (e.key === 'Enter' && e.ctrlKey) {
                     textarea.blur();
                 }
+            });
+            
+            // Also prevent other events from propagating
+            textarea.addEventListener('mousedown', (e) => {
+                e.stopPropagation();
+            });
+            
+            textarea.addEventListener('click', (e) => {
+                e.stopPropagation();
             });
             
             setTimeout(() => textarea.focus(), 0);
@@ -78,9 +91,10 @@ class NodeRenderer {
             content.appendChild(markdownContent);
             
             // Double-click to edit
-            content.addEventListener('dblclick', () => {
+            content.addEventListener('dblclick', (e) => {
                 this.activeEditor = node.id;
                 this.renderNode(node);
+                e.stopPropagation();
             });
         }
         
@@ -226,7 +240,12 @@ class NodeRenderer {
         
         // Selection handling
         nodeElement.addEventListener('mousedown', (e) => {
-            if (e.target.classList.contains('port-dot')) return;
+            // Don't trigger selection if we're editing content or clicking on ports
+            if (e.target.classList.contains('port-dot') || 
+                e.target.classList.contains('node-textarea') ||
+                this.activeEditor === node.id) {
+                return;
+            }
             
             if (!e.ctrlKey && !e.shiftKey) {
                 this.selectionManager.clearSelection();
@@ -242,17 +261,22 @@ class NodeRenderer {
             this.showContextMenu(e, node);
         });
         
-        // Title editing
+        // Title editing - prevent propagation
         const title = nodeElement.querySelector('.node-title');
-        title.addEventListener('blur', () => {
-            this.graphState.updateNode(node.id, { title: title.textContent });
-        });
-        
         title.addEventListener('keydown', (e) => {
+            e.stopPropagation(); // Prevent global keyboard shortcuts
             if (e.key === 'Enter') {
                 e.preventDefault();
                 title.blur();
             }
+        });
+        
+        title.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
+        });
+        
+        title.addEventListener('blur', () => {
+            this.graphState.updateNode(node.id, { title: title.textContent });
         });
     }
     
@@ -295,5 +319,10 @@ class NodeRenderer {
             }
             contextMenu.style.display = 'none';
         });
+    }
+    
+    // Method to check if we're currently editing
+    isEditing() {
+        return this.activeEditor !== null;
     }
 }

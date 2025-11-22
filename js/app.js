@@ -91,6 +91,11 @@ class NodeGraphEditor {
         
         // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
+            // Don't process keyboard shortcuts if we're editing content
+            if (this.isEditingContent()) {
+                return;
+            }
+            
             // Delete selected nodes
             if (e.key === 'Delete' || e.key === 'Backspace') {
                 this.deleteSelectedNodes();
@@ -179,6 +184,27 @@ class NodeGraphEditor {
         }
         this.undoRedo.onGraphChange();
         this.renderAll();
+    }
+    
+    // Check if we're currently editing any content (markdown or titles)
+    isEditingContent() {
+        // Check if any node is in markdown edit mode
+        if (this.nodeRenderer.activeEditor !== null) {
+            return true;
+        }
+        
+        // Check if any contenteditable element is focused
+        const activeElement = document.activeElement;
+        if (activeElement && (
+            activeElement.getAttribute('contenteditable') === 'true' ||
+            activeElement.classList.contains('node-textarea') ||
+            activeElement.tagName === 'TEXTAREA' ||
+            activeElement.tagName === 'INPUT'
+        )) {
+            return true;
+        }
+        
+        return false;
     }
 }
 
