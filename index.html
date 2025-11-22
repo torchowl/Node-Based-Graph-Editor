@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node-Based Graph Editor</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="toolbar">
+        <button id="add-node">Add Node</button>
+        <button id="add-frame">Add Frame</button>
+        <button id="group-selected">Group Selected</button>
+        <button id="ungroup-selected">Ungroup Selected</button>
+        <button id="export-graph">Export</button>
+        <button id="import-graph">Import</button>
+        <button id="undo-btn">Undo</button>
+        <button id="redo-btn">Redo</button>
+    </div>
+    
+    <div class="canvas-container">
+        <div id="graph-canvas" class="graph-canvas">
+            <!-- Nodes, frames, and connections will be rendered here -->
+        </div>
+    </div>
+    
+    <!-- Context Menu -->
+    <div id="context-menu" class="context-menu">
+        <div class="menu-item" data-action="add-input">Add Input Port</div>
+        <div class="menu-item" data-action="add-output">Add Output Port</div>
+        <div class="menu-item" data-action="delete-node">Delete Node</div>
+        <div class="menu-item" data-action="change-color">Change Color</div>
+    </div>
+    
+    <script src="js/graphState.js"></script>
+    <script src="js/nodeRenderer.js"></script>
+    <script src="js/portRenderer.js"></script>
+    <script src="js/edgeRenderer.js"></script>
+    <script src="js/markdownRenderer.js"></script>
+    <script src="js/groupManager.js"></script>
+    <script src="js/frameManager.js"></script>
+    <script src="js/canvasRenderer.js"></script>
+    <script src="js/selectionManager.js"></script>
+    <script src="js/persistence.js"></script>
+    <script src="js/undoRedo.js"></script>
+    <script src="js/exportImport.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
